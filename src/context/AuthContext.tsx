@@ -25,6 +25,7 @@ interface AuthContextType {
     updateProfile: (data: Partial<User>) => Promise<void>;
     sendSignInLink: typeof sendSignInLinkToEmail;
     demoLogin: () => Promise<void>;
+    demoFacilitatorLogin: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -110,6 +111,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLoading(false);
     };
 
+    const handleDemoFacilitatorLogin = async () => {
+        setLoading(true);
+        const demoUser: User = {
+            id: 'demo-facilitator-123',
+            name: 'Demo Facilitator',
+            email: 'demo.facilitator@example.com',
+            role: UserRole.FACILITATOR,
+            bio: 'Managing DLO Academy courses.',
+            location: 'Demo City',
+            profilePicture: 'https://ui-avatars.com/api/?name=Demo+Facilitator&background=c59931&color=fff'
+        };
+        setUser(demoUser);
+        setLoading(false);
+    };
+
     const value = {
         user,
         loading,
@@ -119,7 +135,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         logout,
         updateProfile,
         sendSignInLink: sendSignInLinkToEmail,
-        demoLogin: handleDemoLogin
+        demoLogin: handleDemoLogin,
+        demoFacilitatorLogin: handleDemoFacilitatorLogin
     };
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

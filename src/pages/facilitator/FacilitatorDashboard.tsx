@@ -219,6 +219,7 @@ const FacilitatorDashboard: React.FC = () => {
                     <div className="flex items-center space-x-2 mb-4">
                         <div className="bg-red-500 w-2 h-2 rounded-full animate-pulse" />
                         <h2 className="text-xs font-black text-gray-400 uppercase tracking-widest">AI Intervention Needed</h2>
+                        <span className="bg-gray-100 text-gray-500 text-[10px] px-2 py-0.5 rounded-full">Demo Feature</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                         {[

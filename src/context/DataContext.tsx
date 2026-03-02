@@ -29,7 +29,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const [isOffline, setIsOffline] = useState(false);
 
     useEffect(() => {
-        const unsubscribeConnection = onConnectionStateChanged(user?.uid || 'guest', setIsOffline);
+        const unsubscribeConnection = onConnectionStateChanged(user?.id || 'guest', setIsOffline);
         return () => unsubscribeConnection();
     }, [user]);
 
@@ -43,7 +43,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
                 }
 
                 if (user) {
-                    const progressData = await getUserProgress(user.uid);
+                    const progressData = await getUserProgress(user.id);
                     if (progressData) {
                         setUserProgress(progressData);
                     }
@@ -76,7 +76,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
         try {
-            await updateUserProgressInDb(user.uid, courseId, moduleId);
+            await updateUserProgressInDb(user.id, courseId, moduleId);
         } catch (error) {
             console.error("Failed to save progress:", error);
         }
@@ -106,7 +106,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             // Wait, I need to add the import string too.
             // Let's do the implementation first.
             const { unlockCourseInDb } = await import('../services/databaseService');
-            await unlockCourseInDb(user.uid, courseId);
+            await unlockCourseInDb(user.id, courseId);
         } catch (error) {
             console.error("Failed to unlock course:", error);
         }

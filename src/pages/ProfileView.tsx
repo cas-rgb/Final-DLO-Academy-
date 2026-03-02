@@ -128,7 +128,7 @@ const ProfileView: React.FC = () => {
                         <div className="grid grid-cols-2 gap-4">
                             <div className="bg-gray-50 p-4 rounded-lg text-center">
                                 <p className="text-2xl font-bold text-[#D0A700] font-display">Member</p>
-                                <p className="text-xs text-gray-500 uppercase">Since {user.createdAt ? new Date(user.createdAt.toDate()).getFullYear() : '2024'}</p>
+                                <p className="text-xs text-gray-500 uppercase">Since {user.createdAt ? new Date((user.createdAt as any).toDate ? (user.createdAt as any).toDate() : user.createdAt).getFullYear() : '2024'}</p>
                             </div>
                             <div className="bg-gray-50 p-4 rounded-lg text-center">
                                 <p className="text-2xl font-bold text-[#D0A700] font-display">{user.email}</p>

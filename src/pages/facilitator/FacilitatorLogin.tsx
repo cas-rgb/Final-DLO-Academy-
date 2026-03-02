@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { UserRole } from '../../types';
+import { getUserProfile } from '../../services/databaseService';
 import dloLogo from '../../assets/dlo-logo-official.svg';
 import { LockClosedIcon, EnvelopeIcon, SparklesIcon } from '@heroicons/react/24/outline';
 
@@ -11,7 +12,7 @@ const FacilitatorLogin: React.FC = () => {
     const [error, setError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
 
-    const { login } = useAuth();
+    const { login, logout, demoFacilitatorLogin } = useAuth();
     const navigate = useNavigate();
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -21,9 +22,14 @@ const FacilitatorLogin: React.FC = () => {
 
         try {
             const result = await login(email, password);
-            // In a real app, we'd check the user role here.
-            // For now, we assume if they know this link, they are a facilitator or admin.
-            navigate('/facilitator/dashboard');
+            const userProfile = await getUserProfile(result.user.uid);
+
+            if (userProfile?.role === UserRole.LEARNER) {
+                await logout();
+                setError('Access Denied. Facilitator privileges required.');
+            } else {
+                navigate('/facilitator/dashboard');
+            }
         } catch (err: any) {
             setError(err.message || 'Failed to login. Please check your credentials.');
         } finally {
@@ -102,7 +108,10 @@ const FacilitatorLogin: React.FC = () => {
 
                         <button
                             type="button"
-                            onClick={() => navigate('/facilitator/dashboard')}
+                            onClick={async () => {
+                                await demoFacilitatorLogin();
+                                navigate('/facilitator/dashboard');
+                            }}
                             className="w-full bg-white text-gray-700 py-3 px-6 rounded-xl font-bold border border-gray-200 hover:bg-gray-50 transition-all flex items-center justify-center space-x-2 text-sm"
                         >
                             <SparklesIcon className="w-4 h-4 text-gold" />
