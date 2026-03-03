@@ -5,6 +5,7 @@ import {
     getUserProgress,
     updateUserProgress as updateUserProgressInDb,
     onConnectionStateChanged,
+    unlockCourseInDb
 } from '../services/databaseService';
 import { seedCourses } from '../services/seedData';
 import { useAuth } from './AuthContext';
@@ -100,12 +101,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         });
 
         try {
-            // We need to import unlockCourseInDb from databaseService
-            // But since I can't easily add the import in this same replace_file_content block if it's far away,
-            // I will assume I will add the import in a separate step or check if I can just call it if I exported it.
-            // Wait, I need to add the import string too.
-            // Let's do the implementation first.
-            const { unlockCourseInDb } = await import('../services/databaseService');
             await unlockCourseInDb(user.id, courseId);
         } catch (error) {
             console.error("Failed to unlock course:", error);

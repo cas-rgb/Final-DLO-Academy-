@@ -24,11 +24,11 @@ const FacilitatorLogin: React.FC = () => {
             const result = await login(email, password);
             const userProfile = await getUserProfile(result.user.uid);
 
-            if (userProfile?.role === UserRole.LEARNER) {
+            if (userProfile?.role === UserRole.FACILITATOR || userProfile?.role === UserRole.ADMIN) {
+                navigate('/facilitator/dashboard');
+            } else {
                 await logout();
                 setError('Access Denied. Facilitator privileges required.');
-            } else {
-                navigate('/facilitator/dashboard');
             }
         } catch (err: any) {
             setError(err.message || 'Failed to login. Please check your credentials.');
