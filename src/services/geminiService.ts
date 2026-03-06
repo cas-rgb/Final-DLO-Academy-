@@ -215,10 +215,7 @@ export async function* generateVideoFromPrompt(prompt: string): AsyncGenerator<{
 
 export async function generateCourseContent(topic: string, type: 'summary' | 'outline' | 'module_content'): Promise<string> {
     if (!API_KEY) {
-        if (type === 'summary') return `Mock AI Summary for ${topic}: This course covers the fundamental aspects of ${topic}. Students will learn about the key concepts, practical applications, and future trends in this field. \n\nLearning Outcomes:\n1. Understand the basics of ${topic}.\n2. Apply concepts to real-world scenarios.\n3. Analyze future trends.`;
-        if (type === 'outline') return `Introduction to ${topic}\nCore Principles of ${topic}\nAdvanced Concepts\nPractical Applications\nFuture Outlook`;
-        if (type === 'module_content') return `# Module Content: ${topic}\n\n## Introduction\nWelcome to this module on ${topic}. Here we will explore the foundational elements.\n\n## Key Concepts\n- Concept 1: The basics.\n- Concept 2: Intermediate ideas.\n- Concept 3: Advanced implementation.\n\n## Pro Tip\nAlways remember to apply these concepts in a practical setting!`;
-        return `Mock content for ${topic}`;
+        throw new Error("The AI assistant is not configured. Please set the VITE_GEMINI_API_KEY environment variable.");
     }
 
     const prompts = {
@@ -242,11 +239,7 @@ export async function generateCourseContent(topic: string, type: 'summary' | 'ou
 
 export async function generateQuizQuestions(content: string, quizType: 'mcq' | 'true-false' | 'fill-blank' | 'scenario' = 'mcq'): Promise<any[]> {
     if (!API_KEY) {
-        if (quizType === 'mcq') return [{"type": "mcq", "questionText": "Mock Question 1?", "options": ["A", "B", "C", "D"], "correctAnswer": "A"}];
-        if (quizType === 'true-false') return [{"type": "true-false", "questionText": "Mock Statement is true.", "correctAnswer": true}];
-        if (quizType === 'fill-blank') return [{"type": "fill-blank", "questionText": "Mock ___ question.", "correctAnswer": "blank"}];
-        if (quizType === 'scenario') return [{"type": "scenario", "scenario": "Mock scenario.", "questionText": "What to do?", "options": ["A", "B", "C", "D"], "correctAnswer": "A"}];
-        return [];
+        throw new Error("The AI assistant is not configured. Please set the VITE_GEMINI_API_KEY environment variable.");
     }
 
     let prompt = '';
@@ -317,9 +310,7 @@ export async function generateQuizQuestions(content: string, quizType: 'mcq' | '
 }
 
 export async function generateAIPodcastScript(topic: string, format: 'short' | 'medium'): Promise<string> {
-    if (!API_KEY) {
-        return `**Alex**: Welcome to our podcast! Today we are discussing ${topic}.\n\n**Sam**: That's right, Alex. It's a fascinating subject with a lot of depth.\n\n**Alex**: Exactly! Let's dive right in.`;
-    }
+    if (!API_KEY) throw new Error("VITE_GEMINI_API_KEY environment variable is not configured.");
 
     const lengthMins = format === 'short' ? '2-3 minutes' : '5-8 minutes';
     const prompt = `Write a conversational podcast script between two hosts (Alex and Sam) discussing the following topic: "${topic}".
@@ -345,9 +336,7 @@ export async function generateAIPodcastScript(topic: string, format: 'short' | '
 }
 
 export async function generateFlashcards(content: string, count: number = 5): Promise<any[]> {
-    if (!API_KEY) {
-        return Array(count).fill({ question: `Mock Question for ${content.substring(0, 10)}...`, answer: "Mock Answer" });
-    }
+    if (!API_KEY) throw new Error("VITE_GEMINI_API_KEY environment variable is not configured.");
 
     const prompt = `Based on the following content, generate ${count} flashcard question and answer pairs.
     Content: "${content}"
@@ -375,9 +364,7 @@ export async function generateFlashcards(content: string, count: number = 5): Pr
 }
 
 export async function generateAvatarScript(topic: string): Promise<string> {
-    if (!API_KEY) {
-        return `Hello, I'm Jada. Welcome to this session on ${topic}. I'm excited to guide you through this learning journey.`;
-    }
+    if (!API_KEY) throw new Error("VITE_GEMINI_API_KEY environment variable is not configured.");
 
     const prompt = `Write an engaging, direct-to-camera video script for an AI Avatar named Jada. 
     Topic: "${topic}"
