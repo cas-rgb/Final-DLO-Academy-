@@ -1113,14 +1113,45 @@ const CourseEditor: React.FC = () => {
                                                             <button onClick={() => insertTextAtCursor('- ')} className="p-1.5 hover:bg-white hover:shadow-sm rounded-lg text-xs" title="List">•</button>
                                                         </div>
                                                     )}
-                                                    <button
-                                                        onClick={generateAIModuleContent}
-                                                        disabled={!!isAILoading}
-                                                        className="text-xs font-bold text-primary flex items-center space-x-2 bg-primary/5 px-3 py-1.5 rounded-full hover:bg-primary/10 transition-all disabled:opacity-50"
-                                                    >
-                                                        {isAILoading === 'content' ? <ArrowPathIcon className="w-4 h-4 animate-spin" /> : <SparklesIcon className="w-4 h-4" />}
-                                                        <span>AI Content</span>
-                                                    </button>
+
+                                                    {/* AI Content Tool - Grouped Dropdown pattern for cleaner UI */}
+                                                    <div className="relative group">
+                                                        <button
+                                                            className="text-xs font-bold text-primary flex items-center space-x-2 bg-primary/5 px-4 py-2 rounded-xl hover:bg-primary/10 transition-all border border-primary/20"
+                                                        >
+                                                            <SparklesIcon className="w-4 h-4" />
+                                                            <span>AI Tools</span>
+                                                        </button>
+
+                                                        <div className="absolute right-0 top-full mt-2 w-56 bg-white border border-gray-100 shadow-xl rounded-xl overflow-hidden opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50">
+                                                            <button
+                                                                onClick={generateAIModuleContent}
+                                                                disabled={!!isAILoading}
+                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-primary/5 text-gray-700 hover:text-primary transition-colors flex items-center justify-between disabled:opacity-50"
+                                                            >
+                                                                <span>Generate Module Content</span>
+                                                                {isAILoading === 'content' && <ArrowPathIcon className="w-4 h-4 animate-spin text-primary" />}
+                                                            </button>
+                                                            <div className="h-px bg-gray-100 w-full"></div>
+                                                            <button
+                                                                onClick={generateAIQuiz}
+                                                                disabled={!!isAILoading}
+                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-green-50 text-gray-700 hover:text-green-700 transition-colors flex items-center justify-between disabled:opacity-50"
+                                                            >
+                                                                <span>Generate Quiz Questions</span>
+                                                                {isAILoading === 'quiz' && <ArrowPathIcon className="w-4 h-4 animate-spin text-green-600" />}
+                                                            </button>
+                                                            <div className="h-px bg-gray-100 w-full"></div>
+                                                            <button
+                                                                onClick={generateAIFlashcards}
+                                                                disabled={!!isAILoading}
+                                                                className="w-full text-left px-4 py-3 text-sm font-medium hover:bg-cyan-50 text-gray-700 hover:text-cyan-700 transition-colors flex items-center justify-between disabled:opacity-50"
+                                                            >
+                                                                <span>Generate Flashcards</span>
+                                                                {isAILoading === 'flashcards' && <ArrowPathIcon className="w-4 h-4 animate-spin text-cyan-600" />}
+                                                            </button>
+                                                        </div>
+                                                    </div>
                                                 </div>
                                             </div>
 
@@ -1262,6 +1293,7 @@ const CourseEditor: React.FC = () => {
                                                     <button
                                                         onClick={generateAIQuiz}
                                                         disabled={!!isAILoading}
+                                                        title="AI Quiz Generator"
                                                         className="flex items-center space-x-2 bg-[#D0A700]/10 text-[#A68500] px-4 py-2 rounded-xl font-bold hover:bg-[#D0A700]/20 transition-all disabled:opacity-50"
                                                     >
                                                         {isAILoading === 'quiz' ? <ArrowPathIcon className="w-5 h-5 animate-spin" /> : <SparklesIcon className="w-5 h-5" />}

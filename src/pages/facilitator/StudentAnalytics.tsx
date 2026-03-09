@@ -236,6 +236,14 @@ const StudentAnalytics: React.FC = () => {
                                                         <span className="text-xs text-gray-300 italic">No courses started</span>
                                                     )}
                                                 </div>
+
+                                                {/* Intervention Flag */}
+                                                {stat.overallCompletion < 20 && stat.courseProgress.length > 0 && (
+                                                    <div className="mt-2 flex items-center space-x-1 text-red-500 bg-red-50 px-2 py-1 rounded-md text-[10px] font-bold w-max border border-red-100">
+                                                        <div className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse"></div>
+                                                        <span className="uppercase tracking-widest">Needs Attention</span>
+                                                    </div>
+                                                )}
                                             </td>
                                             <td className="px-8 py-6">
                                                 <div className="w-full max-w-[200px]">

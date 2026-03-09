@@ -1,10 +1,11 @@
 import { GoogleGenAI, Chat } from "@google/genai";
 import { ChatMessage } from '../types';
+import { vertexAI, getGenerativeModel } from './firebase';
 
 const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 if (!API_KEY) {
-    console.warn("VITE_GEMINI_API_KEY environment variable not set. AI Chatbot will not function.");
+    console.warn("VITE_GEMINI_API_KEY environment variable not set. Veo Video and Imagen Image Generation will not function.");
 }
 
 const ai = new GoogleGenAI({ apiKey: API_KEY || 'MISSING_KEY' });
@@ -214,10 +215,6 @@ export async function* generateVideoFromPrompt(prompt: string): AsyncGenerator<{
 }
 
 export async function generateCourseContent(topic: string, type: 'summary' | 'outline' | 'module_content'): Promise<string> {
-    if (!API_KEY) {
-        throw new Error("The AI assistant is not configured. Please set the API_KEY.");
-    }
-
     const prompts = {
         summary: `Generate a compelling and professional course summary for a module about "${topic}". The summary should be concise (2-3 paragraphs), highlight the importance of the topic in the context of the South African energy transition, and list 3 key learning outcomes. Use a warm, encouraging tone.`,
         outline: `Create a structured course outline for a module about "${topic}". Provide a list of 5-8 logical module titles that build a comprehensive understanding of the subject. Just return the list of titles, one per line.`,
@@ -225,12 +222,10 @@ export async function generateCourseContent(topic: string, type: 'summary' | 'ou
     };
 
     try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-1.5-flash', // Using 1.5 flash for content generation speed/cost
-            contents: prompts[type],
-        });
+        const model = getGenerativeModel(vertexAI, { model: 'gemini-1.5-flash' });
+        const result = await model.generateContent(prompts[type]);
 
-        return response.text.trim();
+        return result.response.text().trim();
     } catch (error) {
         console.error(`Error generating ${type}:`, error);
         throw new Error(`Failed to generate ${type}. Please try again.`);
@@ -238,10 +233,6 @@ export async function generateCourseContent(topic: string, type: 'summary' | 'ou
 }
 
 export async function generateQuizQuestions(content: string, quizType: 'mcq' | 'true-false' | 'fill-blank' | 'scenario' = 'mcq'): Promise<any[]> {
-    if (!API_KEY) {
-        throw new Error("The AI assistant is not configured. Please set the API_KEY.");
-    }
-
     let prompt = '';
 
     if (quizType === 'mcq') {
@@ -293,15 +284,14 @@ export async function generateQuizQuestions(content: string, quizType: 'mcq' | '
     }
 
     try {
-        const response = await ai.models.generateContent({
+        const model = getGenerativeModel(vertexAI, {
             model: 'gemini-1.5-flash',
-            contents: prompt,
-            config: {
+            generationConfig: {
                 responseMimeType: "application/json",
             }
         });
-
-        const jsonText = response.text.replace(/```json\n?|\n?```/g, '').trim();
+        const result = await model.generateContent(prompt);
+        const jsonText = result.response.text().replace(/```json\n?|\n?```/g, '').trim();
         return JSON.parse(jsonText);
     } catch (error) {
         console.error("Error generating quiz questions:", error);
@@ -310,8 +300,6 @@ export async function generateQuizQuestions(content: string, quizType: 'mcq' | '
 }
 
 export async function generateAIPodcastScript(topic: string, format: 'short' | 'medium'): Promise<string> {
-    if (!API_KEY) throw new Error("API_KEY not configured.");
-
     const lengthMins = format === 'short' ? '2-3 minutes' : '5-8 minutes';
     const prompt = `Write a conversational podcast script between two hosts (Alex and Sam) discussing the following topic: "${topic}".
     The target audience is aspiring professionals in the Green Economy. 
@@ -324,11 +312,9 @@ export async function generateAIPodcastScript(topic: string, format: 'short' | '
     **Sam**: [Dialogue]`;
 
     try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-1.5-flash',
-            contents: prompt,
-        });
-        return response.text.trim();
+        const model = getGenerativeModel(vertexAI, { model: 'gemini-1.5-flash' });
+        const result = await model.generateContent(prompt);
+        return result.response.text().trim();
     } catch (error) {
         console.error("Error generating podcast script:", error);
         throw new Error("Failed to generate podcast script.");
@@ -336,8 +322,6 @@ export async function generateAIPodcastScript(topic: string, format: 'short' | '
 }
 
 export async function generateFlashcards(content: string, count: number = 5): Promise<any[]> {
-    if (!API_KEY) throw new Error("API_KEY not configured.");
-
     const prompt = `Based on the following content, generate ${count} flashcard question and answer pairs.
     Content: "${content}"
     
@@ -348,14 +332,14 @@ export async function generateFlashcards(content: string, count: number = 5): Pr
     Example: [{"question": "What is Solar PV?", "answer": "Solar Photovoltaic systems convert sunlight directly into electricity."}]`;
 
     try {
-        const response = await ai.models.generateContent({
+        const model = getGenerativeModel(vertexAI, {
             model: 'gemini-1.5-flash',
-            contents: prompt,
-            config: {
+            generationConfig: {
                 responseMimeType: "application/json",
             }
         });
-        const jsonText = response.text.replace(/```json\n?|\n?```/g, '').trim();
+        const result = await model.generateContent(prompt);
+        const jsonText = result.response.text().replace(/```json\n?|\n?```/g, '').trim();
         return JSON.parse(jsonText);
     } catch (error) {
         console.error("Error generating flashcards:", error);
@@ -364,19 +348,15 @@ export async function generateFlashcards(content: string, count: number = 5): Pr
 }
 
 export async function generateAvatarScript(topic: string): Promise<string> {
-    if (!API_KEY) throw new Error("API_KEY not configured.");
-
     const prompt = `Write an engaging, direct-to-camera video script for an AI Avatar named Jada. 
     Topic: "${topic}"
     Jada is a knowledgeable, professional, and inspiring instructor for the DLO Academy.
     The script should be under 2 minutes when spoken. Start with a warm greeting.`;
 
     try {
-        const response = await ai.models.generateContent({
-            model: 'gemini-1.5-flash',
-            contents: prompt,
-        });
-        return response.text.trim();
+        const model = getGenerativeModel(vertexAI, { model: 'gemini-1.5-flash' });
+        const result = await model.generateContent(prompt);
+        return result.response.text().trim();
     } catch (error) {
         console.error("Error generating avatar script:", error);
         throw new Error("Failed to generate avatar script.");

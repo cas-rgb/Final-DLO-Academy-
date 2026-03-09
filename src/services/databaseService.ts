@@ -260,6 +260,30 @@ export const updateUserProgress = async (userId: string, courseId: string, modul
     });
 };
 
+export const unlockCourseInDb = async (userId: string, courseId: string) => {
+    if (userId === mockUser.id) {
+        const progress = mockData.progress[courseId] || { completedModules: new Set() };
+        mockData.progress[courseId] = { ...progress, isUnlocked: true };
+        return;
+    }
+    const progressRef = doc(firestore, `progress/${userId}`);
+
+    return runTransaction(firestore, async (transaction) => {
+        const progressDoc = await transaction.get(progressRef);
+        if (!progressDoc.exists()) {
+            transaction.set(progressRef, {
+                [courseId]: { completedModules: [], isUnlocked: true }
+            });
+        } else {
+            const data = progressDoc.data();
+            const courseProgress = data[courseId] || { completedModules: [] };
+            transaction.update(progressRef, {
+                [courseId]: { ...courseProgress, isUnlocked: true }
+            });
+        }
+    });
+};
+
 export const getAllLearners = async (): Promise<User[]> => {
     try {
         const usersCollection = collection(firestore, 'users');
