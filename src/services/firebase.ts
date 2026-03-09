@@ -3,6 +3,7 @@ import { getAuth, GoogleAuthProvider } from 'firebase/auth';
 import { getFirestore, enableIndexedDbPersistence } from 'firebase/firestore';
 import { getStorage } from 'firebase/storage';
 import { getAnalytics } from "firebase/analytics";
+import { getVertexAI, getGenerativeModel } from "firebase/vertexai-preview";
 
 // Updated Firebase configuration provided by user
 const firebaseConfig = {
@@ -23,6 +24,7 @@ const analytics = getAnalytics(app);
 const auth = getAuth(app);
 const firestore = getFirestore(app);
 const storage = getStorage(app);
+const vertexAI = getVertexAI(app);
 
 // Re-enable offline persistence for a robust user experience.
 enableIndexedDbPersistence(firestore)
@@ -41,4 +43,4 @@ enableIndexedDbPersistence(firestore)
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
-export { app, auth, firestore, storage, analytics, googleProvider };
+export { app, auth, firestore, storage, analytics, googleProvider, vertexAI, getGenerativeModel };
